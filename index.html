@@ -1,0 +1,3070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guess What? - 4D Number Guessing Game</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  :root {
+    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    --secondary-gradient: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+    --success-gradient: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    --warning-gradient: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+    --dark-bg: #0f0f1a;
+    --darker-bg: #0a0a12;
+    --card-bg: rgba(255, 255, 255, 0.05);
+    --text-primary: #ffffff;
+    --text-secondary: #e2e8f0;
+    --text-muted: #a0aec0;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    --glow: 0 0 20px rgba(99, 102, 241, 0.3);
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, var(--dark-bg) 0%, var(--darker-bg) 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.6;
+  }
+  
+  a {
+    color: #6366f1;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  
+  a:hover {
+    color: #818cf8;
+    text-decoration: underline;
+  }
+  
+  header {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 2rem;
+    text-align: center;
+    font-weight: 800;
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+  
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+    opacity: 0.3;
+  }
+  
+  .header-subtitle {
+    font-size: 1.2rem;
+    font-weight: 300;
+    margin-top: 0.5rem;
+    opacity: 0.9;
+    letter-spacing: 1px;
+  }
+  
+  main {
+    flex: 1;
+    max-width: 1400px;
+    margin: 2.5rem auto;
+    padding: 0 2rem 4rem;
+  }
+  
+  h1, h2, h3, h4 {
+    margin-top: 0;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  
+  h2 {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 3px solid #6366f1;
+    background: var(--secondary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    position: relative;
+  }
+  
+  h2::after {
+    content: '';
+    position: absolute;
+    bottom: -3px;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: var(--primary-gradient);
+    border-radius: 3px;
+  }
+  
+  h3 {
+    font-size: 1.8rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    position: relative;
+    padding-left: 1rem;
+  }
+  
+  h3::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 80%;
+    background: var(--primary-gradient);
+    border-radius: 2px;
+  }
+  
+  h4 {
+    font-size: 1.4rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+  
+  button {
+    cursor: pointer;
+    background: var(--primary-gradient);
+    border: none;
+    color: white;
+    padding: 1rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.6s ease;
+  }
+  
+  button:hover::before {
+    left: 100%;
+  }
+  
+  button:hover:not(:disabled) {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.4);
+  }
+  
+  button:active:not(:disabled) {
+    transform: translateY(-1px) scale(1.01);
+  }
+  
+  button:disabled {
+    background: #4a5568;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    opacity: 0.7;
+  }
+  
+  button.secondary {
+    background: transparent;
+    border: 2px solid #4a5568;
+    color: var(--text-muted);
+  }
+  
+  button.secondary:hover:not(:disabled) {
+    border-color: #6366f1;
+    color: white;
+    background: rgba(99, 102, 241, 0.1);
+  }
+  
+  button.success {
+    background: var(--success-gradient);
+  }
+  
+  button.warning {
+    background: var(--warning-gradient);
+  }
+  
+  .btn-small {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.9rem;
+  }
+  
+  .btn-large {
+    padding: 1.2rem 2.5rem;
+    font-size: 1.2rem;
+  }
+  
+  .btn-icon {
+    padding: 0.8rem;
+    border-radius: 10px;
+  }
+  
+  input, select, textarea {
+    padding: 1rem 1.2rem;
+    font-size: 1.1rem;
+    border: 2px solid #4a5568;
+    border-radius: 10px;
+    width: 100%;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-primary);
+    font-family: inherit;
+  }
+  
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2), var(--glow);
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateY(-1px);
+  }
+  
+  input::placeholder, textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+  
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0aec0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
+  }
+  
+  label {
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    display: block;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+  
+  .form-group {
+    margin-bottom: 2rem;
+    position: relative;
+  }
+  
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+  
+  .form-hint {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 0.4rem;
+    font-weight: 400;
+  }
+  
+  .flex-row {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+  
+  .flex-col {
+    flex: 1;
+    min-width: 300px;
+  }
+  
+  .grid {
+    display: grid;
+    gap: 2rem;
+  }
+  
+  .grid-2 {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+  
+  .grid-3 {
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  }
+  
+  .center {
+    text-align: center;
+  }
+  
+  .text-center {
+    text-align: center;
+  }
+  
+  .text-right {
+    text-align: right;
+  }
+  
+  .error {
+    color: #f56565;
+    font-weight: 600;
+    margin-top: 0.8rem;
+    padding: 1rem;
+    background: rgba(254, 215, 215, 0.08);
+    border-radius: 8px;
+    border-left: 4px solid #f56565;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .success {
+    color: #48bb78;
+    font-weight: 600;
+    margin-top: 0.8rem;
+    padding: 1rem;
+    background: rgba(198, 246, 213, 0.08);
+    border-radius: 8px;
+    border-left: 4px solid #48bb78;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .warning {
+    color: #ed8936;
+    font-weight: 600;
+    margin-top: 0.8rem;
+    padding: 1rem;
+    background: rgba(254, 235, 200, 0.08);
+    border-radius: 8px;
+    border-left: 4px solid #ed8936;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .info {
+    color: #4299e1;
+    font-weight: 600;
+    margin-top: 0.8rem;
+    padding: 1rem;
+    background: rgba(198, 226, 255, 0.08);
+    border-radius: 8px;
+    border-left: 4px solid #4299e1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  nav {
+    margin-bottom: 3.5rem;
+    text-align: center;
+    padding: 1.5rem 0;
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  nav::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      linear-gradient(45deg, transparent 0%, rgba(99, 102, 241, 0.1) 50%, transparent 100%);
+    opacity: 0.5;
+  }
+  
+  .nav-container {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
+  }
+  
+  nav button {
+    margin: 0.5rem;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    border: 2px solid #4a5568;
+    padding: 1rem 2rem;
+    border-radius: 25px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  nav button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--primary-gradient);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: -1;
+  }
+  
+  nav button.active,
+  nav button:hover {
+    color: white;
+    border-color: #6366f1;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+  }
+  
+  nav button.active::before,
+  nav button:hover::before {
+    opacity: 1;
+  }
+  
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    margin-top: 2rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  
+  th, td {
+    border: 1px solid var(--border-color);
+    padding: 1.2rem;
+    text-align: center;
+    font-family: 'Courier New', monospace;
+    color: var(--text-secondary);
+    transition: background-color 0.2s ease;
+  }
+  
+  th {
+    background: var(--primary-gradient);
+    color: white;
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+  }
+  
+  th::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  
+  tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+  
+  tr:hover {
+    background: rgba(99, 102, 241, 0.05);
+  }
+  
+  .guess-input {
+    width: 110px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-align: center;
+    padding: 0.8rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #4a5568;
+    color: var(--text-primary);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+  
+  .guess-input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    transform: scale(1.05);
+  }
+  
+  .points-display {
+    background: var(--primary-gradient);
+    color: white;
+    padding: 2.5rem;
+    border-radius: 24px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 3rem;
+    text-align: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .points-display::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 70% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+  }
+  
+  .points-value {
+    font-size: 3.5rem;
+    font-weight: 800;
+    text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  }
+  
+  .points-label {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    font-weight: 400;
+  }
+  
+  .agent-section {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: var(--shadow);
+    margin-top: 3.5rem;
+    border-left: 5px solid #6366f1;
+    backdrop-filter: blur(15px);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .agent-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      linear-gradient(45deg, transparent 0%, rgba(99, 102, 241, 0.05) 50%, transparent 100%);
+  }
+  
+  .agent-info {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 2rem;
+    border-radius: 16px;
+    border-left: 4px solid #6366f1;
+    position: relative;
+  }
+  
+  .agent-info::before {
+    content: 'ℹ️';
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+  }
+  
+  .agent-buy {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 2.5rem;
+    justify-content: center;
+  }
+  
+  .agent-buy > * {
+    flex: 1 1 250px;
+    max-width: 300px;
+  }
+  
+  .agent-buy select {
+    padding: 1.2rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid #4a5568;
+  }
+  
+  .agent-buy select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  }
+  
+  .profile-section {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: var(--shadow);
+    margin-top: 3rem;
+    border-left: 5px solid #6366f1;
+    backdrop-filter: blur(15px);
+  }
+  
+  .message {
+    margin-top: 1.5rem;
+    font-weight: 600;
+    padding: 1.2rem;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  
+  footer {
+    text-align: center;
+    padding: 3rem 0;
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+    background: rgba(15, 15, 26, 0.9);
+    backdrop-filter: blur(10px);
+  }
+  
+  .footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+  
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+  }
+  
+  .footer-links a {
+    color: var(--text-muted);
+    transition: color 0.3s ease;
+  }
+  
+  .footer-links a:hover {
+    color: var(--text-secondary);
+  }
+  
+  .guesses-table-wrapper {
+    max-height: 600px;
+    overflow-y: auto;
+    margin-top: 2.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--card-bg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    position: relative;
+  }
+  
+  .guesses-table-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+  
+  .guesses-table-wrapper::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.3), transparent);
+    pointer-events: none;
+    z-index: 2;
+  }
+  
+  .guess-form-controls {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    align-items: end;
+    background: var(--card-bg);
+    padding: 2.5rem;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    margin-top: 3rem;
+    backdrop-filter: blur(15px);
+  }
+  
+  .guess-form-controls > div {
+    flex: 1 1 280px;
+  }
+  
+  small {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    line-height: 1.5;
+  }
+  
+  .agent-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2.5rem;
+    margin: 2.5rem 0;
+  }
+  
+  .stat-card {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(79, 70, 229, 0.1) 100%);
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    border-left: 4px solid #6366f1;
+    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease;
+  }
+  
+  .stat-card:hover {
+    transform: translateY(-5px);
+  }
+  
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+  }
+  
+  .stat-value {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    margin-bottom: 0.5rem;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  
+  .stat-label {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
+  
+  .live-draw-section {
+    background: linear-gradient(135deg, rgba(237, 137, 54, 0.1) 0%, rgba(221, 107, 32, 0.1) 100%);
+    border-radius: 20px;
+    padding: 2.5rem;
+    margin: 3rem 0;
+    border-left: 4px solid #ed8936;
+    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow);
+  }
+  
+  .live-draw-timer {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin: 1.5rem 0;
+    color: #ed8936;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  
+  .live-draw-info {
+    text-align: center;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+  }
+  
+  .draw-schedule {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  
+  .draw-time {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 12px;
+    text-align: center;
+    border: 1px solid rgba(237, 137, 54, 0.3);
+  }
+  
+  .draw-time.active {
+    background: rgba(237, 137, 54, 0.2);
+    border-color: #ed8936;
+    box-shadow: 0 0 20px rgba(237, 137, 54, 0.3);
+  }
+  
+  .draw-time-label {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+  }
+  
+  .draw-time-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ed8936;
+  }
+  
+  .card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+  }
+  
+  .card-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+  }
+  
+  .card-body {
+    margin-bottom: 1.5rem;
+  }
+  
+  .card-footer {
+    padding-top: 1.5rem;
+    border-top: 2px solid var(--border-color);
+  }
+  
+  .badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .badge-primary {
+    background: var(--primary-gradient);
+    color: white;
+  }
+  
+  .badge-success {
+    background: var(--success-gradient);
+    color: white;
+  }
+  
+  .badge-warning {
+    background: var(--warning-gradient);
+    color: white;
+  }
+  
+  .badge-info {
+    background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+    color: white;
+  }
+  
+  .progress-bar {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 1rem 0;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+  }
+  
+  .tooltip {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.6rem 1rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+  }
+  
+  .tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+    bottom: calc(100% + 8px);
+  }
+  
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+  }
+  
+  .modal.active {
+    opacity: 1;
+    visibility: visible;
+  }
+  
+  .modal-content {
+    background: var(--dark-bg);
+    border-radius: 20px;
+    padding: 3rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+    border: 1px solid var(--border-color);
+  }
+  
+  .modal.active .modal-content {
+    transform: translateY(0);
+  }
+  
+  .modal-header {
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  
+  .modal-body {
+    margin-bottom: 2rem;
+  }
+  
+  .modal-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+  
+  .countdown {
+    font-family: 'Courier New', monospace;
+    font-weight: 700;
+  }
+  
+  .animate-pulse {
+    animation: pulse 2s infinite;
+  }
+  
+  .animate-bounce {
+    animation: bounce 1s infinite;
+  }
+  
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+  
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  @keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(99, 102, 241, 0.3); }
+    50% { box-shadow: 0 0 40px rgba(99, 102, 241, 0.6); }
+  }
+  
+  .glow-effect {
+    animation: glow 2s infinite;
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    main {
+      padding: 0 1.5rem 3rem;
+    }
+    
+    header {
+      padding: 1.5rem;
+      font-size: 2rem;
+    }
+    
+    h2 {
+      font-size: 2rem;
+    }
+    
+    h3 {
+      font-size: 1.5rem;
+    }
+  }
+  
+  @media (max-width: 768px) {
+    main {
+      padding: 0 1rem 2rem;
+    }
+    
+    header {
+      padding: 1rem;
+      font-size: 1.8rem;
+    }
+    
+    .header-subtitle {
+      font-size: 1rem;
+    }
+    
+    nav button {
+      margin: 0.3rem;
+      padding: 0.8rem 1.5rem;
+      font-size: 0.9rem;
+    }
+    
+    .flex-row {
+      gap: 1rem;
+    }
+    
+    .agent-buy {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    
+    .agent-buy > * {
+      max-width: none;
+    }
+    
+    .points-display {
+      padding: 2rem;
+      font-size: 1.5rem;
+    }
+    
+    .points-value {
+      font-size: 2.5rem;
+    }
+    
+    .stat-card {
+      padding: 2rem;
+    }
+    
+    .stat-value {
+      font-size: 2.5rem;
+    }
+    
+    .guess-form-controls {
+      flex-direction: column;
+    }
+    
+    .draw-schedule {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    header {
+      font-size: 1.5rem;
+    }
+    
+    h2 {
+      font-size: 1.8rem;
+    }
+    
+    h3 {
+      font-size: 1.3rem;
+    }
+    
+    button {
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+    }
+    
+    .nav-container {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    nav button {
+      width: 100%;
+      margin: 0.2rem 0;
+    }
+    
+    .points-display {
+      padding: 1.5rem;
+    }
+    
+    .points-value {
+      font-size: 2rem;
+    }
+  }
+  
+  /* Loading states */
+  .loading {
+    opacity: 0.7;
+    pointer-events: none;
+    position: relative;
+  }
+  
+  .loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    border: 2px solid transparent;
+    border-top: 2px solid #6366f1;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.5);
+    border-radius: 4px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.7);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-content">
+    <div class="header-title">Guess What?</div>
+    <div class="header-subtitle">4D Number Guessing Game</div>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-container">
+    <button id="nav-register" class="active" aria-label="Go to Register">
+      <i class="fas fa-user-plus"></i> Register
+    </button>
+    <button id="nav-login" aria-label="Go to Login">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </button>
+    <button id="nav-game" aria-label="Go to Game" disabled>
+      <i class="fas fa-gamepad"></i> Game
+    </button>
+    <button id="nav-profile" aria-label="Go to Profile" disabled>
+      <i class="fas fa-user-circle"></i> Profile
+    </button>
+    <button id="nav-stats" aria-label="Game Statistics" disabled>
+      <i class="fas fa-chart-bar"></i> Stats
+    </button>
+  </div>
+</nav>
+
+<main>
+  <!-- Register Section -->
+  <section id="section-register" aria-label="User Registration">
+    <h2><i class="fas fa-user-plus"></i> Create Your Account</h2>
+    <div class="card">
+      <div class="card-body">
+        <form id="form-register" novalidate>
+          <div class="form-group">
+            <label for="reg-username">
+              <i class="fas fa-user"></i> Username
+            </label>
+            <input type="text" id="reg-username" name="username" required minlength="3" maxlength="20" 
+                   autocomplete="username" placeholder="Enter your username" />
+            <div class="form-hint">Must be 3-20 characters long</div>
+            <div class="error" id="error-reg-username"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="reg-email">
+              <i class="fas fa-envelope"></i> Email
+            </label>
+            <input type="email" id="reg-email" name="email" required autocomplete="email" 
+                   placeholder="Enter your email address" />
+            <div class="error" id="error-reg-email"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="reg-password">
+              <i class="fas fa-lock"></i> Password
+            </label>
+            <input type="password" id="reg-password" name="password" required minlength="6" 
+                   autocomplete="new-password" placeholder="Create a strong password" />
+            <div class="form-hint">Must be at least 6 characters long</div>
+            <div class="error" id="error-reg-password"></div>
+          </div>
+          
+          <div class="form-group">
+            <button type="submit" class="btn-large">
+              <i class="fas fa-user-plus"></i> Create Account
+            </button>
+          </div>
+          
+          <div class="success" id="register-success" role="alert" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="card-footer">
+        <p class="text-center">
+          Already have an account? 
+          <a href="#" id="switch-to-login" style="color: #6366f1; font-weight: 600;">
+            <i class="fas fa-sign-in-alt"></i> Login here
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Login Section -->
+  <section id="section-login" aria-label="User Login" hidden>
+    <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+    <div class="card">
+      <div class="card-body">
+        <form id="form-login" novalidate>
+          <div class="form-group">
+            <label for="login-username">
+              <i class="fas fa-user"></i> Username
+            </label>
+            <input type="text" id="login-username" name="username" required autocomplete="username" 
+                   placeholder="Enter your username" />
+            <div class="error" id="error-login-username"></div>
+          </div>
+          
+          <div class="form-group">
+            <label for="login-password">
+              <i class="fas fa-lock"></i> Password
+            </label>
+            <input type="password" id="login-password" name="password" required 
+                   autocomplete="current-password" placeholder="Enter your password" />
+            <div class="error" id="error-login-password"></div>
+          </div>
+          
+          <div class="form-group">
+            <button type="submit" class="btn-large">
+              <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+          </div>
+          
+          <div class="error" id="login-error" role="alert" aria-live="assertive"></div>
+        </form>
+      </div>
+      <div class="card-footer">
+        <p class="text-center">
+          Don't have an account? 
+          <a href="#" id="switch-to-register" style="color: #6366f1; font-weight: 600;">
+            <i class="fas fa-user-plus"></i> Register here
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Game Section -->
+  <section id="section-game" aria-label="Guess What Game" hidden>
+    <h2><i class="fas fa-gamepad"></i> Guess What? - 4D Number Guessing</h2>
+    
+    <!-- Live Draw Timer -->
+    <div class="live-draw-section">
+      <h3><i class="fas fa-clock"></i> Next Live Draw</h3>
+      <div class="live-draw-info">
+        Draws occur twice daily. Current winning number: 
+        <span id="current-winning-number" class="badge badge-primary">----</span>
+      </div>
+      <div class="live-draw-timer">
+        <span id="draw-countdown">00:00:00</span>
+      </div>
+      
+      <div class="draw-schedule">
+        <div class="draw-time" id="morning-draw">
+          <div class="draw-time-label">Morning Draw</div>
+          <div class="draw-time-value">12:00 PM</div>
+        </div>
+        <div class="draw-time" id="evening-draw">
+          <div class="draw-time-label">Evening Draw</div>
+          <div class="draw-time-value">08:00 PM</div>
+        </div>
+      </div>
+    </div>
+    
+        <!-- Points Display -->
+    <div class="points-display">
+      <div class="points-label">Your Total Points</div>
+      <div class="points-value" id="user-points">0</div>
+      <div class="points-label">Ready for the next draw!</div>
+    </div>
+
+    <!-- Agent Statistics -->
+    <div class="agent-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="user-agents">0</div>
+        <div class="stat-label">AI Permaweb Agents</div>
+        <div class="stat-desc">Each agent = 2 daily uses</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="agent-uses-left">0</div>
+        <div class="stat-label">Passive Uses Remaining</div>
+        <div class="stat-desc">Resets daily at midnight</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-guesses">0</div>
+        <div class="stat-label">Total Guesses Made</div>
+        <div class="stat-desc">Across all draws</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-wins">0</div>
+        <div class="stat-label">Total Wins</div>
+        <div class="stat-desc">Lucky guesses!</div>
+      </div>
+    </div>
+
+    <!-- Game Instructions -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-info-circle"></i> How to Play</h4>
+      </div>
+      <div class="card-body">
+        <p>You have <strong>25 guess slots</strong> to predict 2D, 3D, or 4D numbers. Payout multipliers:</p>
+        <div class="grid grid-3" style="margin: 1.5rem 0;">
+          <div class="text-center">
+            <div class="badge badge-primary">4D</div>
+            <div class="stat-value">×100,000</div>
+            <small>Match last 4 digits</small>
+          </div>
+          <div class="text-center">
+            <div class="badge badge-success">3D</div>
+            <div class="stat-value">×10,000</div>
+            <small>Match last 3 digits</small>
+          </div>
+          <div class="text-center">
+            <div class="badge badge-warning">2D</div>
+            <div class="stat-value">×1,000</div>
+            <small>Match last 2 digits</small>
+          </div>
+        </div>
+        <p><strong>Example:</strong> If winning number is <code>1234</code> and you bet 5 points on <code>34</code> (2D), you win 5 × 1,000 = <strong>5,000 points</strong>!</p>
+      </div>
+    </div>
+
+    <!-- Guesses Table -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-table"></i> Your Guess Slots (25 Total)</h4>
+      </div>
+      <div class="card-body">
+        <div class="guesses-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Guess Number</th>
+                <th>Type</th>
+                <th>Bet Points</th>
+                <th>Potential Win</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="guesses-tbody">
+              <!-- 25 rows will be populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Guess Form -->
+    <div class="guess-form-controls">
+      <div>
+        <label for="guess-input">
+          <i class="fas fa-dice"></i> Number (2-4 digits)
+        </label>
+        <input type="text" id="guess-input" maxlength="4" pattern="^\d{2,4}$" 
+               inputmode="numeric" aria-describedby="guess-input-desc" 
+               placeholder="Enter 2-4 digit number" />
+        <small id="guess-input-desc">Digits only, no spaces or special characters</small>
+      </div>
+      
+      <div>
+        <label for="bet-points">
+          <i class="fas fa-coins"></i> Bet Amount
+        </label>
+        <input type="number" id="bet-points" min="1" step="1" value="1" 
+               aria-describedby="bet-points-desc" />
+        <small id="bet-points-desc">Current balance: <span id="current-balance">0</span> points</small>
+      </div>
+      
+      <div>
+        <label>&nbsp;</label>
+        <button type="button" id="btn-add-guess" class="btn-large">
+          <i class="fas fa-plus-circle"></i> Add Guess
+        </button>
+      </div>
+    </div>
+
+    <div class="error" id="guess-error" role="alert" aria-live="assertive"></div>
+    
+    <div class="text-center" style="margin: 2rem 0;">
+      <button type="button" id="btn-submit-guesses" class="btn-large success" style="min-width: 250px;">
+        <i class="fas fa-paper-plane"></i> Submit All Guesses
+      </button>
+    </div>
+    
+    <div class="success" id="guess-success" role="alert" aria-live="polite"></div>
+
+    <!-- AI Permaweb Agent Section -->
+    <section class="agent-section">
+      <h3><i class="fas fa-robot"></i> AI Permaweb Agent - Passive Income</h3>
+      
+      <div class="agent-info">
+        <p>🚀 <strong>Investment Opportunity:</strong> Buy AI Permaweb Agents for passive income generation</p>
+        <p>💰 <strong>Returns:</strong> 1% - 5% of total bet points, twice daily (independent of game results)</p>
+        <p>📈 <strong>Scalability:</strong> Each agent provides 2 daily uses (2 Agents = 4 uses/day, etc.)</p>
+        <p>🎁 <strong>Bonus:</strong> Get 250 points FREE with each agent purchase</p>
+        <p>🪙 <strong>Conversion:</strong> 250 points = 0.05 $SOL = 1 $AO</p>
+        <p>✨ <strong>Airdrop:</strong> Points qualify for $GWT token distribution</p>
+      </div>
+      
+      <div class="agent-buy">
+        <div>
+          <label for="agent-purchase-select">
+            <i class="fas fa-wallet"></i> Purchase Method
+          </label>
+          <select id="agent-purchase-select" aria-label="Select agent purchase currency">
+            <option value="sol">0.05 $SOL (Solana)</option>
+            <option value="ao">1 $AO (AO Network)</option>
+          </select>
+        </div>
+        
+        <div>
+          <label for="agent-quantity">
+            <i class="fas fa-calculator"></i> Quantity
+          </label>
+          <input type="number" id="agent-quantity" min="1" max="10" value="1" 
+                 aria-describedby="agent-quantity-desc" />
+          <small id="agent-quantity-desc">Max 10 agents per transaction</small>
+        </div>
+        
+        <div>
+          <label>&nbsp;</label>
+          <button id="btn-buy-agent" class="btn-large success">
+            <i class="fas fa-shopping-cart"></i> Buy Agents
+          </button>
+        </div>
+      </div>
+      
+      <div class="success" id="agent-buy-success" role="alert" aria-live="polite"></div>
+      <div class="error" id="agent-buy-error" role="alert" aria-live="assertive"></div>
+
+      <div class="text-center" style="margin: 2.5rem 0 1.5rem;">
+        <button id="btn-use-agent" class="btn-large warning" style="min-width: 300px;">
+          <i class="fas fa-bolt"></i> Use AI Permaweb Agent (Generate Passive Income)
+        </button>
+      </div>
+      
+      <div class="success" id="agent-use-success" role="alert" aria-live="polite"></div>
+      <div class="error" id="agent-use-error" role="alert" aria-live="assertive"></div>
+    </section>
+
+    <!-- Recent Results -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-history"></i> Recent Draw Results</h4>
+      </div>
+      <div class="card-body">
+        <div class="guesses-table-wrapper" style="max-height: 300px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Draw Time</th>
+                <th>Winning Number</th>
+                <th>Your Wins</th>
+                <th>Points Won</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              <tr>
+                <td colspan="5" class="text-center">No results yet. Place your first guess!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profile Section -->
+  <section id="section-profile" aria-label="User Profile" hidden>
+    <h2><i class="fas fa-user-circle"></i> Your Profile</h2>
+    
+    <div class="grid grid-2" style="gap: 2.5rem; margin-bottom: 2.5rem;">
+      <!-- Account Info -->
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-user"></i> Account Information</h4>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" value="Player123" readonly style="background: rgba(255,255,255,0.05);" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" value="player@example.com" readonly style="background: rgba(255,255,255,0.05);" />
+          </div>
+          <div class="form-group">
+            <label>Member Since</label>
+            <input type="text" value="January 15, 2024" readonly style="background: rgba(255,255,255,0.05);" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Wallet Addresses -->
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-wallet"></i> Wallet Addresses</h4>
+        </div>
+        <div class="card-body">
+          <form id="form-profile" novalidate>
+            <div class="form-group">
+              <label for="profile-wallet-sol">
+                <i class="fab fa-solana"></i> Solana Wallet Address
+              </label>
+              <input type="text" id="profile-wallet-sol" name="walletSol" 
+                     placeholder="Enter your Solana wallet address (e.g., 1234567890abcdef)" 
+                     autocomplete="off" />
+              <div class="form-hint">Required for SOL transactions</div>
+              <div class="error" id="error-profile-wallet-sol"></div>
+            </div>
+            
+            <div class="form-group">
+              <label for="profile-wallet-ao">
+                <i class="fas fa-network-wired"></i> AO Wallet Address
+              </label>
+              <input type="text" id="profile-wallet-ao" name="walletAO" 
+                     placeholder="Enter your AO wallet address" 
+                     autocomplete="off" />
+              <div class="form-hint">Required for AO transactions</div>
+              <div class="error" id="error-profile-wallet-ao"></div>
+            </div>
+            
+            <div class="form-group">
+              <button type="submit" class="btn-large">
+                <i class="fas fa-save"></i> Save Wallet Addresses
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Statistics -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-chart-line"></i> Account Statistics</h4>
+      </div>
+      <div class="card-body">
+        <div class="grid grid-3">
+          <div class="text-center">
+            <div class="stat-value">25</div>
+            <div class="stat-label">Total Games Played</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Games Won</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-value">12%</div>
+            <div class="stat-label">Win Rate</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-value">2</div>
+            <div class="stat-label">AI Agents</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-value">15,250</div>
+            <div class="stat-label">Total Points Earned</div>
+          </div>
+          <div class="text-center">
+            <div class="stat-value">8,750</div>
+            <div class="stat-label">Points Wagered</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-receipt"></i> Recent Transactions</h4>
+      </div>
+      <div class="card-body">
+        <div class="guesses-table-wrapper" style="max-height: 300px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2024-01-15 14:30</td>
+                <td><span class="badge badge-success">Deposit</span></td>
+                <td>+250 points</td>
+                <td><span class="badge badge-success">Completed</span></td>
+                <td>Welcome bonus</td>
+              </tr>
+              <tr>
+                <td>2024-01-15 15:45</td>
+                <td><span class="badge badge-warning">Bet</span></td>
+                <td>-50 points</td>
+                <td><span class="badge badge-info">Pending</span></td>
+                <td>Guess #1234</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Statistics Section -->
+  <section id="section-stats" aria-label="Game Statistics" hidden>
+    <h2><i class="fas fa-chart-bar"></i> Game Statistics</h2>
+    
+    <div class="grid grid-2" style="gap: 2.5rem; margin-bottom: 2.5rem;">
+      <!-- Global Statistics -->
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-globe"></i> Global Statistics</h4>
+        </div>
+        <div class="card-body">
+          <div class="grid grid-2">
+            <div class="text-center">
+              <div class="stat-value">12,458</div>
+              <div class="stat-label">Total Players</div>
+            </div>
+            <div class="text-center">
+              <div class="stat-value">3.2M</div>
+              <div class="stat-label">Total Points Won</div>
+            </div>
+            <div class="text-center">
+              <div class="stat-value">856</div>
+              <div class="stat-label">Active Agents</div>
+            </div>
+            <div class="text-center">
+              <div class="stat-value">48.7K</div>
+              <div class="stat-label">Total Draws</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's Draw -->
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-calendar-day"></i> Today's Draw</h4>
+        </div>
+        <div class="card-body">
+          <div class="text-center">
+            <div class="stat-value" style="font-size: 2.5rem;">12:00 PM</div>
+            <div class="stat-label">Next Draw In: <span id="next-draw-timer">02:15:30</span></div>
+          </div>
+          <div class="progress-bar" style="margin: 1.5rem 0;">
+            <div class="progress-fill" style="width: 65%;"></div>
+          </div>
+          <div class="text-center">
+            <small>65% of players have placed their guesses</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Winners -->
+    <div class="card">
+      <div class="card-header">
+        <h4><i class="fas fa-trophy"></i> Today's Top Winners</h4>
+      </div>
+      <div class="card-body">
+        <div class="guesses-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Points Won</th>
+                <th>Biggest Win</th>
+                <th>Guess Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>CryptoKing★</td>
+                <td>250,000</td>
+                <td>4D - 1234</td>
+                <td><span class="badge badge-primary">4D</span></td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>LuckyLarry</td>
+                <td>120,000</td>
+                <td>3D - 234</td>
+                <td><span class="badge badge-success">3D</span></td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td>GuessMaster</td>
+                <td>75,000</td>
+                <td>2D - 34</td>
+                <td><span class="badge badge-warning">2D</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-content">
+    <p>&copy; 2024 Guess What? Project. All rights reserved.</p>
+    <p>Built with ❤️ for the future of gaming and blockchain technology</p>
+    
+    <div class="footer-links">
+      <a href="#"><i class="fas fa-book"></i> Documentation</a>
+      <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+      <a href="#"><i class="fas fa-file-alt"></i> Terms of Service</a>
+      <a href="#"><i class="fas fa-envelope"></i> Contact Support</a>
+      <a href="#"><i class="fab fa-discord"></i> Discord</a>
+      <a href="#"><i class="fab fa-twitter"></i> Twitter</a>
+    </div>
+    
+    <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #718096;">
+      This is a demo application. Real money transactions are simulated for demonstration purposes.
+    </p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // --- Data Storage ---
+  const LS_USERS = 'gw_users_v2';
+  const LS_LOGGED_IN = 'gw_logged_in_user_v2';
+  const LS_WINNING_NUMBER = 'gw_winning_number_v2';
+  const LS_LAST_DRAW = 'gw_last_draw_v2';
+  const LS_DRAW_HISTORY = 'gw_draw_history_v2';
+  const LS_USER_STATS = 'gw_user_stats_v2';
+
+  // Draw schedule (2 times daily)
+  const DRAW_SCHEDULE = [
+    { time: '12:00', label: 'Midday Draw', active: false },
+    { time: '20:00', label: 'Evening Draw', active: false }
+  ];
+
+  // Enhanced simple hash function
+  function simpleHash(str) {
+    let hash = 0;
+    const prime = 31;
+    for (let i = 0; i < str.length; i++) {
+      hash = (hash * prime + str.charCodeAt(i)) & 0xFFFFFFFF;
+    }
+    return hash.toString(16);
+  }
+
+  // Load users from localStorage
+  function loadUsers() {
+    try {
+      const data = localStorage.getItem(LS_USERS);
+      return data ? JSON.parse(data) : {};
+    } catch (error) {
+      console.error('Error loading users:', error);
+      return {};
+    }
+  }
+
+  // Save users to localStorage
+  function saveUsers(users) {
+    try {
+      localStorage.setItem(LS_USERS, JSON.stringify(users));
+    } catch (error) {
+      console.error('Error saving users:', error);
+    }
+  }
+
+  // Get logged in username
+  function getLoggedInUser() {
+    return localStorage.getItem(LS_LOGGED_IN);
+  }
+
+  // Set logged in username
+  function setLoggedInUser(username) {
+    if (username) {
+      localStorage.setItem(LS_LOGGED_IN, username);
+    } else {
+      localStorage.removeItem(LS_LOGGED_IN);
+    }
+  }
+
+  // Load draw history
+  function loadDrawHistory() {
+    try {
+      const data = localStorage.getItem(LS_DRAW_HISTORY);
+      return data ? JSON.parse(data) : [];
+    } catch (error) {
+      console.error('Error loading draw history:', error);
+      return [];
+    }
+  }
+
+  // Save draw history
+  function saveDrawHistory(history) {
+    try {
+      localStorage.setItem(LS_DRAW_HISTORY, JSON.stringify(history));
+    } catch (error) {
+      console.error('Error saving draw history:', error);
+    }
+  }
+
+  // Load user stats
+  function loadUserStats() {
+    try {
+      const data = localStorage.getItem(LS_USER_STATS);
+      return data ? JSON.parse(data) : {};
+    } catch (error) {
+      console.error('Error loading user stats:', error);
+      return {};
+    }
+  }
+
+  // Save user stats
+  function saveUserStats(stats) {
+    try {
+      localStorage.setItem(LS_USER_STATS, JSON.stringify(stats));
+    } catch (error) {
+      console.error('Error saving user stats:', error);
+    }
+  }
+
+  // Get or generate winning number
+  function getWinningNumber() {
+    let winningNumber = localStorage.getItem(LS_WINNING_NUMBER);
+    let lastDraw = localStorage.getItem(LS_LAST_DRAW);
+    
+    const now = new Date();
+    const currentDrawTime = getCurrentDrawTime();
+    
+    // Generate new number if needed
+    if (!winningNumber || !lastDraw || shouldGenerateNewDraw(lastDraw, currentDrawTime)) {
+      winningNumber = generateWinningNumber();
+      localStorage.setItem(LS_WINNING_NUMBER, winningNumber);
+      localStorage.setItem(LS_LAST_DRAW, now.toISOString());
+      
+      // Add to draw history
+      const history = loadDrawHistory();
+      history.unshift({
+        number: winningNumber,
+        timestamp: now.toISOString(),
+        drawTime: currentDrawTime
+      });
+      
+      // Keep only last 100 draws
+      if (history.length > 100) {
+        history.pop();
+      }
+      
+      saveDrawHistory(history);
+    }
+    
+    return winningNumber;
+  }
+
+  // Check if we should generate new draw
+  function shouldGenerateNewDraw(lastDrawISO, currentDrawTime) {
+    const lastDraw = new Date(lastDrawISO);
+    const now = new Date();
+    
+    // If last draw was from previous draw time
+    const lastDrawTime = getDrawTimeForDate(lastDraw);
+    return lastDrawTime !== currentDrawTime;
+  }
+
+  // Get current draw time (12:00 or 20:00)
+  function getCurrentDrawTime() {
+    const now = new Date();
+    const hours = now.getHours();
+    
+    if (hours < 12) return '12:00';
+    if (hours < 20) return '20:00';
+    return '12:00'; // Next day
+  }
+
+  // Get draw time for specific date
+  function getDrawTimeForDate(date) {
+    const hours = date.getHours();
+    
+    if (hours < 12) return '12:00';
+    if (hours < 20) return '20:00';
+    return '12:00';
+  }
+
+  // Generate random 4D winning number
+  function generateWinningNumber() {
+    return Math.floor(1000 + Math.random() * 9000).toString();
+  }
+
+  // Calculate time until next draw
+  function getTimeUntilNextDraw() {
+    const now = new Date();
+    const nextDraw = getNextDrawTime(now);
+    
+    const diff = nextDraw - now;
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    
+    return {
+      hours: hours.toString().padStart(2, '0'),
+      minutes: minutes.toString().padStart(2, '0'),
+      seconds: seconds.toString().padStart(2, '0'),
+      totalMs: diff
+    };
+  }
+
+  // Get next draw time
+  function getNextDrawTime(now) {
+    const nextDraw = new Date(now);
+    const hours = now.getHours();
+    
+    if (hours < 12) {
+      nextDraw.setHours(12, 0, 0, 0);
+    } else if (hours < 20) {
+      nextDraw.setHours(20, 0, 0, 0);
+    } else {
+      nextDraw.setDate(nextDraw.getDate() + 1);
+      nextDraw.setHours(12, 0, 0, 0);
+    }
+    
+    return nextDraw;
+  }
+
+  // Format time display
+  function formatTime(hours, minutes, seconds) {
+    return `${hours}:${minutes}:${seconds}`;
+  }
+
+  // --- UI Elements ---
+  const navRegisterBtn = document.getElementById('nav-register');
+  const navLoginBtn = document.getElementById('nav-login');
+  const navGameBtn = document.getElementById('nav-game');
+  const navProfileBtn = document.getElementById('nav-profile');
+  const navStatsBtn = document.getElementById('nav-stats');
+
+  const sections = {
+    register: document.getElementById('section-register'),
+    login: document.getElementById('section-login'),
+    game: document.getElementById('section-game'),
+    profile: document.getElementById('section-profile'),
+    stats: document.getElementById('section-stats')
+  };
+
+  // Register form elements
+  const formRegister = document.getElementById('form-register');
+  const regUsernameInput = document.getElementById('reg-username');
+  const regEmailInput = document.getElementById('reg-email');
+  const regPasswordInput = document.getElementById('reg-password');
+  const registerSuccess = document.getElementById('register-success');
+  const switchToLogin = document.getElementById('switch-to-login');
+
+  // Login form elements
+  const formLogin = document.getElementById('form-login');
+  const loginUsernameInput = document.getElementById('login-username');
+  const loginPasswordInput = document.getElementById('login-password');
+  const loginError = document.getElementById('login-error');
+  const switchToRegister = document.getElementById('switch-to-register');
+
+  // Game section elements
+  const userPointsSpan = document.getElementById('user-points');
+  const currentBalanceSpan = document.getElementById('current-balance');
+  const userAgentsSpan = document.getElementById('user-agents');
+  const agentUsesLeftSpan = document.getElementById('agent-uses-left');
+  const totalGuessesSpan = document.getElementById('total-guesses');
+  const totalWinsSpan = document.getElementById('total-wins');
+  const currentWinningNumberSpan = document.getElementById('current-winning-number');
+  const drawCountdownSpan = document.getElementById('draw-countdown');
+  const nextDrawTimerSpan = document.getElementById('next-draw-timer');
+  
+  const guessesTbody = document.getElementById('guesses-tbody');
+  const resultsTbody = document.getElementById('results-tbody');
+  const guessInput = document.getElementById('guess-input');
+  const betPointsInput = document.getElementById('bet-points');
+  const btnAddGuess = document.getElementById('btn-add-guess');
+  const btnSubmitGuesses = document.getElementById('btn-submit-guesses');
+  const guessError = document.getElementById('guess-error');
+  const guessSuccess = document.getElementById('guess-success');
+
+  // AI Permaweb Agent elements
+  const agentPurchaseSelect = document.getElementById('agent-purchase-select');
+  const agentQuantityInput = document.getElementById('agent-quantity');
+  const btnBuyAgent = document.getElementById('btn-buy-agent');
+  const btnUseAgent = document.getElementById('btn-use-agent');
+  const agentBuySuccess = document.getElementById('agent-buy-success');
+  const agentBuyError = document.getElementById('agent-buy-error');
+  const agentUseSuccess = document.getElementById('agent-use-success');
+  const agentUseError = document.getElementById('agent-use-error');
+
+  // Profile elements
+  const formProfile = document.getElementById('form-profile');
+  const profileWalletSolInput = document.getElementById('profile-wallet-sol');
+  const profileWalletAoInput = document.getElementById('profile-wallet-ao');
+  const profileSaveSuccess = document.getElementById('profile-save-success');
+
+  // Draw schedule elements
+  const morningDrawElement = document.getElementById('morning-draw');
+  const eveningDrawElement = document.getElementById('evening-draw');
+
+  // --- Navigation Functions ---
+  function showSection(sectionName) {
+    // Hide all sections
+    Object.values(sections).forEach(section => {
+      if (section) section.hidden = true;
+    });
+    
+    // Show the selected section
+    if (sections[sectionName]) {
+      sections[sectionName].hidden = false;
+    }
+    
+    // Update active nav button
+    const navButtons = [navRegisterBtn, navLoginBtn, navGameBtn, navProfileBtn, navStatsBtn];
+    navButtons.forEach(btn => {
+      if (btn) btn.classList.remove('active');
+    });
+    
+    switch(sectionName) {
+      case 'register':
+        if (navRegisterBtn) navRegisterBtn.classList.add('active');
+        break;
+      case 'login':
+        if (navLoginBtn) navLoginBtn.classList.add('active');
+        break;
+      case 'game':
+        if (navGameBtn) navGameBtn.classList.add('active');
+        updateGameUI();
+        startDrawCountdown();
+        break;
+      case 'profile':
+        if (navProfileBtn) navProfileBtn.classList.add('active');
+        loadProfileData();
+        break;
+      case 'stats':
+        if (navStatsBtn) navStatsBtn.classList.add('active');
+        updateStatsUI();
+        break;
+    }
+  }
+
+  // Switch between login/register
+  if (switchToLogin) {
+    switchToLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      showSection('login');
+    });
+  }
+
+  if (switchToRegister) {
+    switchToRegister.addEventListener('click', (e) => {
+      e.preventDefault();
+      showSection('register');
+    });
+  }
+
+  // Navigation event listeners
+  if (navRegisterBtn) {
+    navRegisterBtn.addEventListener('click', () => showSection('register'));
+  }
+
+  if (navLoginBtn) {
+    navLoginBtn.addEventListener('click', () => showSection('login'));
+  }
+
+  if (navGameBtn) {
+    navGameBtn.addEventListener('click', () => showSection('game'));
+  }
+
+  if (navProfileBtn) {
+    navProfileBtn.addEventListener('click', () => showSection('profile'));
+  }
+
+  if (navStatsBtn) {
+    navStatsBtn.addEventListener('click', () => showSection('stats'));
+  }
+
+  // --- User Management ---
+  if (formRegister) {
+    formRegister.addEventListener('submit', handleRegister);
+  }
+
+  if (formLogin) {
+    formLogin.addEventListener('submit', handleLogin);
+  }
+
+  function handleRegister(e) {
+    e.preventDefault();
+    
+    const username = regUsernameInput.value.trim();
+    const email = regEmailInput.value.trim();
+    const password = regPasswordInput.value;
+    
+    // Validation
+    if (username.length < 3) {
+      showError('error-reg-username', 'Username must be at least 3 characters long');
+      return;
+    }
+    
+    if (!isValidEmail(email)) {
+      showError('error-reg-email', 'Please enter a valid email address');
+      return;
+    }
+    
+    if (password.length < 6) {
+      showError('error-reg-password', 'Password must be at least 6 characters long');
+      return;
+    }
+    
+    const users = loadUsers();
+    if (users[username]) {
+      showError('error-reg-username', 'Username already exists');
+      return;
+    }
+    
+    // Create new user with enhanced data structure
+    const now = new Date().toISOString();
+    users[username] = {
+      // Account info
+      email: email,
+      passwordHash: simpleHash(password),
+      createdAt: now,
+      lastLogin: now,
+      
+      // Game data
+      points: 25, // Starting bonus
+      agents: 0,
+      agentUsesToday: 0,
+      lastAgentUseDate: '',
+      guesses: Array(25).fill().map(() => ({ number: '', bet: 0, createdAt: null })),
+      
+      // Wallet info
+      profile: {
+        walletSol: '',
+        walletAo: '',
+        updatedAt: now
+      },
+      
+      // Statistics
+      stats: {
+        totalGuesses: 0,
+        totalWins: 0,
+        totalPointsWon: 0,
+        totalPointsWagered: 0,
+        biggestWin: 0,
+        lastWin: null
+      },
+      
+      // Transaction history
+      transactions: [
+        {
+          type: 'bonus',
+          amount: 25,
+          points: 25,
+          description: 'Welcome bonus points',
+          timestamp: now,
+          status: 'completed'
+        }
+      ]
+    };
+    
+    saveUsers(users);
+    
+    // Update user stats
+    const userStats = loadUserStats();
+    userStats.totalUsers = (userStats.totalUsers || 0) + 1;
+    saveUserStats(userStats);
+    
+    registerSuccess.textContent = '🎉 Account created successfully! You received 25 bonus points. You can now login.';
+    registerSuccess.classList.add('success');
+    
+    formRegister.reset();
+    
+    setTimeout(() => {
+      showSection('login');
+      registerSuccess.textContent = '';
+    }, 3000);
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    
+    const username = loginUsernameInput.value.trim();
+    const password = loginPasswordInput.value;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    if (!user || user.passwordHash !== simpleHash(password)) {
+      showError('login-error', 'Invalid username or password');
+      return;
+    }
+    
+    // Login successful
+    user.lastLogin = new Date().toISOString();
+    saveUsers(users);
+    
+    setLoggedInUser(username);
+    loginError.textContent = '';
+    formLogin.reset();
+    
+    // Enable navigation buttons
+    if (navGameBtn) navGameBtn.disabled = false;
+    if (navProfileBtn) navProfileBtn.disabled = false;
+    if (navStatsBtn) navStatsBtn.disabled = false;
+    
+    showSection('game');
+  }
+
+  function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+  }
+
+  // --- Game Logic Functions ---
+  function updateGameUI() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    if (!user) return;
+    
+    // Update points display
+    if (userPointsSpan) userPointsSpan.textContent = user.points.toLocaleString();
+    if (currentBalanceSpan) currentBalanceSpan.textContent = user.points.toLocaleString();
+    
+    // Update agent info
+    if (userAgentsSpan) userAgentsSpan.textContent = user.agents;
+    
+    // Calculate remaining agent uses
+    const today = new Date().toDateString();
+    const remainingUses = user.lastAgentUseDate === today ? 
+      Math.max(0, user.agents * 2 - user.agentUsesToday) : 
+      user.agents * 2;
+    
+    if (agentUsesLeftSpan) agentUsesLeftSpan.textContent = remainingUses;
+    
+    // Update statistics
+    if (totalGuessesSpan) totalGuessesSpan.textContent = user.stats.totalGuesses;
+    if (totalWinsSpan) totalWinsSpan.textContent = user.stats.totalWins;
+    
+    // Update current winning number
+    const winningNumber = getWinningNumber();
+    if (currentWinningNumberSpan) {
+      currentWinningNumberSpan.textContent = winningNumber;
+    }
+    
+    // Initialize guesses table
+    initializeGuessesTable(user.guesses);
+    
+    // Update draw schedule
+    updateDrawSchedule();
+    
+    // Update results table
+    updateResultsTable();
+  }
+
+  function initializeGuessesTable(guesses) {
+    if (!guessesTbody) return;
+    
+    guessesTbody.innerHTML = '';
+    
+    for (let i = 0; i < 25; i++) {
+      const guess = guesses[i] || { number: '', bet: 0 };
+      const tr = document.createElement('tr');
+      
+      tr.innerHTML = `
+        <td>${i + 1}</td>
+        <td>
+          <input type="text" class="guess-input" 
+                 value="${guess.number}" 
+                 data-index="${i}" 
+                 maxlength="4" 
+                 pattern="\\d{2,4}"
+                 ${guess.number ? 'readonly' : ''}
+                 placeholder="----">
+        </td>
+        <td>${guess.number ? getGuessType(guess.number) : '-'}</td>
+        <td>
+          <input type="number" 
+                 value="${guess.bet}" 
+                 data-index="${i}" 
+                 min="1" 
+                 ${guess.bet ? 'readonly' : ''}
+                 style="width: 80px; background: rgba(255,255,255,0.1); color: white; border: 1px solid #4a5568; border-radius: 4px; padding: 0.4rem; text-align: center;">
+        </td>
+        <td>${guess.number ? calculatePotentialWin(guess.number, guess.bet).toLocaleString() : '-'}</td>
+        <td>
+          ${guess.number ? 
+            `<button type="button" onclick="removeGuess(${i})" class="btn-small secondary" aria-label="Remove guess ${i + 1}">
+               <i class="fas fa-times"></i> Remove
+             </button>` : 
+            '-'}
+        </td>
+      `;
+      
+      guessesTbody.appendChild(tr);
+    }
+    
+    // Add event listeners to guess inputs
+    const guessInputs = guessesTbody.querySelectorAll('input[type="text"]');
+    guessInputs.forEach(input => {
+      if (!input.readOnly) {
+        input.addEventListener('input', (e) => {
+          e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 4);
+        });
+      }
+    });
+  }
+
+  function getGuessType(number) {
+    if (!number) return '-';
+    const length = number.length;
+    let badgeClass = 'badge-warning';
+    
+    if (length === 3) badgeClass = 'badge-success';
+    if (length === 4) badgeClass = 'badge-primary';
+    
+    return `<span class="badge ${badgeClass}">${length}D</span>`;
+  }
+
+  function calculatePotentialWin(number, bet) {
+    if (!number) return 0;
+    
+    const length = number.length;
+    let multiplier;
+    
+    switch (length) {
+      case 4: multiplier = 100000; break;
+      case 3: multiplier = 10000; break;
+      case 2: multiplier = 1000; break;
+      default: multiplier = 0;
+    }
+    
+    return bet * multiplier;
+  }
+
+  // Make removeGuess function available globally
+  window.removeGuess = function(index) {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    if (user.guesses[index] && user.guesses[index].number) {
+      // Return bet points to user
+      user.points += user.guesses[index].bet;
+      user.guesses[index] = { number: '', bet: 0, createdAt: null };
+      
+      saveUsers(users);
+      updateGameUI();
+      
+      if (guessSuccess) {
+        guessSuccess.textContent = 'Guess removed successfully. Points returned to your balance.';
+        guessSuccess.classList.add('success');
+        
+        setTimeout(() => {
+          guessSuccess.textContent = '';
+          guessSuccess.classList.remove('success');
+        }, 3000);
+      }
+    }
+  };
+
+  // Add guess event listener
+  if (btnAddGuess) {
+    btnAddGuess.addEventListener('click', addGuess);
+  }
+
+  function addGuess() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    const guess = guessInput.value.trim();
+    const bet = parseInt(betPointsInput.value);
+    
+    // Validation
+    if (!guess || guess.length < 2 || guess.length > 4) {
+      showError('guess-error', 'Please enter a valid 2, 3, or 4 digit number');
+      return;
+    }
+    
+    if (isNaN(bet) || bet < 1 || bet > user.points) {
+      showError('guess-error', `Invalid bet amount. You have ${user.points.toLocaleString()} points available.`);
+      return;
+    }
+    
+    // Find empty slot
+    const emptySlot = user.guesses.findIndex(g => !g.number);
+    if (emptySlot === -1) {
+      showError('guess-error', 'All 25 guess slots are full. Remove some guesses first.');
+      return;
+    }
+    
+    // Add guess
+    user.guesses[emptySlot] = { 
+      number: guess, 
+      bet: bet,
+      createdAt: new Date().toISOString()
+    };
+    user.points -= bet;
+    
+    // Update statistics
+    user.stats.totalGuesses = (user.stats.totalGuesses || 0) + 1;
+    user.stats.totalPointsWagered = (user.stats.totalPointsWagered || 0) + bet;
+    
+    // Add transaction
+    user.transactions.unshift({
+      type: 'bet',
+      amount: -bet,
+      points: user.points,
+      description: `Guess #${guess} (${getGuessType(guess).replace(/<[^>]*>/g, '')})`,
+      timestamp: new Date().toISOString(),
+      status: 'pending'
+    });
+    
+    saveUsers(users);
+    
+    guessInput.value = '';
+    betPointsInput.value = '1';
+    
+    if (guessError) guessError.textContent = '';
+    
+    if (guessSuccess) {
+      guessSuccess.textContent = `✅ Guess "${guess}" added to slot ${emptySlot + 1} with bet of ${bet} points`;
+      guessSuccess.classList.add('success');
+      
+      setTimeout(() => {
+        guessSuccess.textContent = '';
+        guessSuccess.classList.remove('success');
+      }, 3000);
+    }
+    
+    updateGameUI();
+  }
+
+  // Submit guesses event listener
+  if (btnSubmitGuesses) {
+    btnSubmitGuesses.addEventListener('click', submitGuesses);
+  }
+
+  function submitGuesses() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    const winningNumber = getWinningNumber();
+    let totalWinnings = 0;
+    let wins = 0;
+    const winningGuesses = [];
+    
+    // Check all guesses
+    user.guesses.forEach((guess, index) => {
+      if (guess.number) {
+        const match = checkGuess(guess.number, winningNumber);
+        if (match) {
+          const winnings = calculatePotentialWin(guess.number, guess.bet);
+          totalWinnings += winnings;
+          wins++;
+          
+          winningGuesses.push({
+            number: guess.number,
+            bet: guess.bet,
+            winnings: winnings,
+            type: getGuessType(guess.number).replace(/<[^>]*>/g, '')
+          });
+          
+          // Mark this guess as processed
+          user.guesses[index].processed = true;
+        }
+      }
+    });
+    
+    if (wins > 0) {
+      user.points += totalWinnings;
+      
+      // Update statistics
+      user.stats.totalWins = (user.stats.totalWins || 0) + wins;
+      user.stats.totalPointsWon = (user.stats.totalPointsWon || 0) + totalWinnings;
+      
+      if (totalWinnings > user.stats.biggestWin) {
+        user.stats.biggestWin = totalWinnings;
+      }
+      
+      user.stats.lastWin = new Date().toISOString();
+      
+      // Add winning transaction
+      user.transactions.unshift({
+        type: 'win',
+        amount: totalWinnings,
+        points: user.points,
+        description: `Won ${wins} guess(es) - Total: ${totalWinnings.toLocaleString()} points`,
+        timestamp: new Date().toISOString(),
+        status: 'completed'
+      });
+      
+      if (guessSuccess) {
+        guessSuccess.innerHTML = `
+          🎉 <strong>Congratulations!</strong> You          won ${totalWinnings.toLocaleString()} points from ${wins} correct guess(es)!<br>
+          Winning number: <span class="badge badge-primary">${winningNumber}</span><br>
+          ${winningGuesses.map(g => `${g.number} (${g.type}) → ${g.winnings.toLocaleString()}`).join('<br>')}
+        `;
+        guessSuccess.classList.add('success');
+      }
+    } else {
+      if (guessSuccess) {
+        guessSuccess.innerHTML = `
+          😢 No wins this time. Winning number was: 
+          <span class="badge badge-primary">${winningNumber}</span><br>
+          Better luck next time!
+        `;
+        guessSuccess.classList.add('info');
+      }
+      
+      // Add loss transaction
+      user.transactions.unshift({
+        type: 'loss',
+        amount: 0,
+        points: user.points,
+        description: 'No winning guesses in this draw',
+        timestamp: new Date().toISOString(),
+        status: 'completed'
+      });
+    }
+    
+    // Clear all guesses
+    user.guesses = Array(25).fill().map(() => ({ number: '', bet: 0, createdAt: null }));
+    
+    // Generate new winning number for next round
+    localStorage.removeItem(LS_WINNING_NUMBER);
+    getWinningNumber();
+    
+    saveUsers(users);
+    updateGameUI();
+    
+    // Auto-hide success message after 8 seconds
+    setTimeout(() => {
+      if (guessSuccess) {
+        guessSuccess.textContent = '';
+        guessSuccess.classList.remove('success', 'info');
+      }
+    }, 8000);
+  }
+
+  function checkGuess(guess, winningNumber) {
+    const guessLen = guess.length;
+    const winLen = winningNumber.length;
+    
+    // Check from right to left (last digits)
+    for (let i = 1; i <= guessLen; i++) {
+      if (guess[guessLen - i] !== winningNumber[winLen - i]) {
+        return false;
+      }
+    }
+    
+    return true;
+  }
+
+  // --- AI Permaweb Agent Functions ---
+  if (btnBuyAgent) {
+    btnBuyAgent.addEventListener('click', buyAgent);
+  }
+
+  if (btnUseAgent) {
+    btnUseAgent.addEventListener('click', useAgent);
+  }
+
+  function buyAgent() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    const currency = agentPurchaseSelect.value;
+    const quantity = parseInt(agentQuantityInput.value) || 1;
+    
+    if (quantity < 1 || quantity > 10) {
+      showError('agent-buy-error', 'Please enter a quantity between 1 and 10');
+      return;
+    }
+    
+    // Simulate purchase - in real implementation, this would connect to wallet
+    const bonusPoints = 250 * quantity;
+    
+    user.agents += quantity;
+    user.points += bonusPoints;
+    
+    // Add transaction
+    user.transactions.unshift({
+      type: 'agent_purchase',
+      amount: bonusPoints,
+      points: user.points,
+      description: `Purchased ${quantity} AI Agent(s) + ${bonusPoints} bonus points`,
+      timestamp: new Date().toISOString(),
+      status: 'completed',
+      details: {
+        currency: currency,
+        quantity: quantity,
+        bonusPoints: bonusPoints
+      }
+    });
+    
+    saveUsers(users);
+    
+    if (agentBuySuccess) {
+      agentBuySuccess.innerHTML = `
+        ✅ Successfully purchased ${quantity} AI Permaweb Agent(s)!<br>
+        🎁 Received ${bonusPoints.toLocaleString()} bonus points!<br>
+        💰 Paid with ${currency === 'sol' ? '0.05 $SOL' : '1 $AO'} per agent
+      `;
+      agentBuySuccess.classList.add('success');
+    }
+    
+    updateGameUI();
+    
+    setTimeout(() => {
+      if (agentBuySuccess) {
+        agentBuySuccess.textContent = '';
+        agentBuySuccess.classList.remove('success');
+      }
+    }, 6000);
+  }
+
+  function useAgent() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    const today = new Date().toDateString();
+    
+    // Check if user has agents
+    if (user.agents === 0) {
+      showError('agent-use-error', 'You need to purchase at least one AI Permaweb Agent first');
+      return;
+    }
+    
+    // Check daily usage limit
+    if (user.lastAgentUseDate !== today) {
+      user.agentUsesToday = 0;
+      user.lastAgentUseDate = today;
+    }
+    
+    const maxUses = user.agents * 2;
+    if (user.agentUsesToday >= maxUses) {
+      showError('agent-use-error', `You've used all ${maxUses} agent uses for today. Wait for tomorrow!`);
+      return;
+    }
+    
+    // Calculate passive income (1-5% of total bet points)
+    const totalBetPoints = user.guesses.reduce((sum, guess) => sum + guess.bet, 0);
+    const percentage = 1 + Math.floor(Math.random() * 5); // 1-5%
+    const passiveIncome = Math.floor(totalBetPoints * (percentage / 100));
+    
+    user.points += passiveIncome;
+    user.agentUsesToday++;
+    
+    // Add transaction
+    user.transactions.unshift({
+      type: 'passive_income',
+      amount: passiveIncome,
+      points: user.points,
+      description: `AI Agent generated ${passiveIncome} points (${percentage}% of total bets)`,
+      timestamp: new Date().toISOString(),
+      status: 'completed',
+      details: {
+        percentage: percentage,
+        totalBets: totalBetPoints,
+        usesRemaining: maxUses - user.agentUsesToday
+      }
+    });
+    
+    saveUsers(users);
+    
+    if (agentUseSuccess) {
+      agentUseSuccess.innerHTML = `
+        🤖 AI Agent activated!<br>
+        💰 Generated ${passiveIncome.toLocaleString()} points (${percentage}% of your ${totalBetPoints.toLocaleString()} total bets)<br>
+        ⏳ Uses remaining today: ${maxUses - user.agentUsesToday}/${maxUses}
+      `;
+      agentUseSuccess.classList.add('success');
+    }
+    
+    updateGameUI();
+    
+    setTimeout(() => {
+      if (agentUseSuccess) {
+        agentUseSuccess.textContent = '';
+        agentUseSuccess.classList.remove('success');
+      }
+    }, 6000);
+  }
+
+  // --- Profile Management ---
+  if (formProfile) {
+    formProfile.addEventListener('submit', saveProfile);
+  }
+
+  function loadProfileData() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    if (user && user.profile) {
+      if (profileWalletSolInput) {
+        profileWalletSolInput.value = user.profile.walletSol || '';
+      }
+      if (profileWalletAoInput) {
+        profileWalletAoInput.value = user.profile.walletAo || '';
+      }
+    }
+  }
+
+  function saveProfile(e) {
+    e.preventDefault();
+    
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    
+    const walletSol = profileWalletSolInput.value.trim();
+    const walletAo = profileWalletAoInput.value.trim();
+    
+    // Basic validation
+    if (walletSol && !isValidWalletAddress(walletSol)) {
+      showError('error-profile-wallet-sol', 'Please enter a valid Solana wallet address');
+      return;
+    }
+    
+    if (walletAo && !isValidWalletAddress(walletAo)) {
+      showError('error-profile-wallet-ao', 'Please enter a valid AO wallet address');
+      return;
+    }
+    
+    user.profile.walletSol = walletSol;
+    user.profile.walletAo = walletAo;
+    user.profile.updatedAt = new Date().toISOString();
+    
+    saveUsers(users);
+    
+    if (profileSaveSuccess) {
+      profileSaveSuccess.textContent = '✅ Profile updated successfully!';
+      profileSaveSuccess.classList.add('success');
+    }
+    
+    setTimeout(() => {
+      if (profileSaveSuccess) {
+        profileSaveSuccess.textContent = '';
+        profileSaveSuccess.classList.remove('success');
+      }
+    }, 3000);
+  }
+
+  function isValidWalletAddress(address) {
+    // Basic validation - in real app, use proper validation for each blockchain
+    return address.length >= 20 && address.length <= 100;
+  }
+
+  // --- Draw Schedule & Countdown ---
+  function updateDrawSchedule() {
+    const now = new Date();
+    const currentDrawTime = getCurrentDrawTime();
+    
+    if (morningDrawElement) {
+      morningDrawElement.classList.toggle('active', currentDrawTime === '12:00');
+    }
+    
+    if (eveningDrawElement) {
+      eveningDrawElement.classList.toggle('active', currentDrawTime === '20:00');
+    }
+  }
+
+  function startDrawCountdown() {
+    updateDrawCountdown();
+    
+    // Update countdown every second
+    setInterval(updateDrawCountdown, 1000);
+  }
+
+  function updateDrawCountdown() {
+    const timeUntil = getTimeUntilNextDraw();
+    
+    if (drawCountdownSpan) {
+      drawCountdownSpan.textContent = formatTime(timeUntil.hours, timeUntil.minutes, timeUntil.seconds);
+      
+      // Add pulse animation when under 1 minute
+      if (timeUntil.totalMs < 60000) {
+        drawCountdownSpan.classList.add('animate-pulse');
+      } else {
+        drawCountdownSpan.classList.remove('animate-pulse');
+      }
+    }
+    
+    if (nextDrawTimerSpan) {
+      nextDrawTimerSpan.textContent = formatTime(timeUntil.hours, timeUntil.minutes, timeUntil.seconds);
+    }
+  }
+
+  function updateResultsTable() {
+    if (!resultsTbody) return;
+    
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    const history = loadDrawHistory();
+    
+    resultsTbody.innerHTML = '';
+    
+    if (history.length === 0) {
+      resultsTbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="text-center">No draw results yet. Place your first guess!</td>
+        </tr>
+      `;
+      return;
+    }
+    
+    // Show last 10 results
+    const recentHistory = history.slice(0, 10);
+    
+    recentHistory.forEach((draw, index) => {
+      const drawDate = new Date(draw.timestamp);
+      const formattedDate = drawDate.toLocaleDateString() + ' ' + drawDate.toLocaleTimeString();
+      
+      // Find user's result for this draw
+      const userResult = user.transactions.find(t => 
+        t.timestamp && new Date(t.timestamp).toDateString() === drawDate.toDateString() &&
+        (t.type === 'win' || t.type === 'loss')
+      );
+      
+      let wins = '-';
+      let points = '-';
+      let status = '-';
+      
+      if (userResult) {
+        if (userResult.type === 'win') {
+          wins = '🎉 Win';
+          points = '+' + userResult.amount.toLocaleString();
+          status = '<span class="badge badge-success">Winner</span>';
+        } else {
+          wins = '😢 Loss';
+          points = '0';
+          status = '<span class="badge badge-warning">No Win</span>';
+        }
+      }
+      
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${formattedDate}</td>
+        <td><span class="badge badge-primary">${draw.number}</span></td>
+        <td>${wins}</td>
+        <td>${points}</td>
+        <td>${status}</td>
+      `;
+      
+      resultsTbody.appendChild(tr);
+    });
+  }
+
+  // --- Statistics Section ---
+  function updateStatsUI() {
+    const username = getLoggedInUser();
+    if (!username) return;
+    
+    const users = loadUsers();
+    const user = users[username];
+    const globalStats = loadUserStats();
+    
+    // Update user stats if needed
+    // This would be more comprehensive in a real implementation
+  }
+
+  // --- Utility Functions ---
+  function showError(elementId, message) {
+    const errorElement = document.getElementById(elementId);
+    if (errorElement) {
+      errorElement.textContent = message;
+      errorElement.classList.add('error');
+      
+      // Auto-hide error after 5 seconds
+      setTimeout(() => {
+        errorElement.textContent = '';
+        errorElement.classList.remove('error');
+      }, 5000);
+    }
+  }
+
+  function showSuccess(elementId, message) {
+    const successElement = document.getElementById(elementId);
+    if (successElement) {
+      successElement.textContent = message;
+      successElement.classList.add('success');
+      
+      // Auto-hide success after 5 seconds
+      setTimeout(() => {
+        successElement.textContent = '';
+        successElement.classList.remove('success');
+      }, 5000);
+    }
+  }
+
+  // --- Initialize Application ---
+  function init() {
+    // Check if user is already logged in
+    const loggedInUser = getLoggedInUser();
+    if (loggedInUser) {
+      const users = loadUsers();
+      if (users[loggedInUser]) {
+        if (navGameBtn) navGameBtn.disabled = false;
+        if (navProfileBtn) navProfileBtn.disabled = false;
+        if (navStatsBtn) navStatsBtn.disabled = false;
+        showSection('game');
+        return;
+      } else {
+        // Invalid login session
+        setLoggedInUser(null);
+      }
+    }
+    
+    // Show register section by default
+    showSection('register');
+    
+    // Initialize any required data
+    initializeData();
+  }
+
+  function initializeData() {
+    // Ensure we have a winning number
+    getWinningNumber();
+    
+    // Initialize user stats if not exists
+    const userStats = loadUserStats();
+    if (!userStats.totalUsers) {
+      userStats.totalUsers = 0;
+      userStats.totalDraws = 0;
+      userStats.totalPointsWon = 0;
+      saveUserStats(userStats);
+    }
+  }
+
+  // Make functions available globally for HTML onclick handlers
+  window.removeGuess = removeGuess;
+
+  // Initialize the application
+  init();
+
+})();
+</script>
+</body>
+</html>
